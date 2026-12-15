@@ -29,8 +29,10 @@ jobs:
             "ndk;${NDK_VERSION}" \
             "cmake;${CMAKE_VERSION}"
 
+
       - name: Fetch sherpa-onnx native libs
         run: |
+          sed -i 's|https://repo1.maven.org/maven2|https://maven-central.storage-download.googleapis.com/maven2|g' tools/fetch-sherpa-onnx.sh
           chmod +x tools/fetch-sherpa-onnx.sh
           tools/fetch-sherpa-onnx.sh
 
