@@ -1,0 +1,52 @@
+name: Build Dictate APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install required Android SDK, NDK and CMake
+        run: |
+          NDK_VERSION=$(grep '^ndk ' gradle/tools.versions.toml | sed -E 's/.*"(.*)".*/\1/')
+          CMAKE_VERSION=$(grep '^cmake ' gradle/tools.versions.toml | sed -E 's/.*"(.*)".*/\1/')
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;${NDK_VERSION}" \
+            "cmake;${CMAKE_VERSION}"
+
+      - name: Fetch sherpa-onnx native libs
+        run: |
+          chmod +x tools/fetch-sherpa-onnx.sh
+          tools/fetch-sherpa-onnx.sh
+
+      - name: Build Bergamot native lib (arm64-v8a)
+        run: |
+          chmod +x tools/bergamot/build-android.sh
+          tools/bergamot/build-android.sh arm64-v8a
+
+      - name: Build Debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DictateKeyboard-Debug-APK
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
