@@ -215,11 +215,15 @@ object ModelCatalog {
     )
 
     val GEMINI = listOf(
-        // The dedicated speech model first: it is the transcription default, and the list keeps that order.
+        // The dedicated speech models first: default stays first for picker order, followed by gemini-transcribe-1.
         ModelSpec(
             "gemini-3.5-transcribe", T, verified = NOV_3,
             note = "Smart mode reads \"ignore / forget what I said\" as a correction and drops what came before " +
                 "(\"…reply with the word banana\" → \"Banana.\"); known and kept, see transcribeGeminiInteractions.",
+        ),
+        ModelSpec(
+            "gemini-transcribe-1", T, verified = DEC_2,
+            note = "Google's dedicated speech-to-text model (88 languages); supports Smart and Verbatim modes.",
         ),
         // Gemini's chat endpoint reports no thinking tokens, so only acceptance is measured; its refusals name
         // thinking levels ("Thinking level MINIMAL is not supported"), so the field is understood. The native
@@ -257,6 +261,10 @@ object ModelCatalog {
         ),
         ModelSpec("gemini-4-argon", CTA, effort("none", "low", "medium", "high"), verified = NOV_13),
         // espeak gave nothing in English and 22 % in German on 2026-11-03; natural speech 100 % and 94 %.
+        ModelSpec(
+            "gemini-transcribe-live-1", R, verified = DEC_2,
+            note = "Low-latency streaming Gemini STT model (88 languages); supports Smart and Verbatim modes.",
+        ),
         ModelSpec(
             "gemini-3.5-transcribe-live", R, verified = NOV_4,
             note = "Smart mode, taken to read \"ignore / forget what I said\" as a correction like the batch model.",

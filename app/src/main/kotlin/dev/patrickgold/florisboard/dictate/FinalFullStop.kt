@@ -38,20 +38,33 @@ import dev.patrickgold.florisboard.dictate.field.isNonBreakingDot
  */
 object FinalFullStop {
 
-    /** The marks that end a sentence without asking or exclaiming: Latin, CJK, Devanagari. */
-    private const val FULL_STOPS = ".。।" // . 。 ।
+    /** The marks that end a sentence without asking or exclaiming: Latin, CJK, Devanagari, Arabic. */
+    private const val FULL_STOPS = ".。．｡︒।۔"
 
     /** End a sentence where they stand: the scripts that use them set no space after them. */
-    private const val UNSPACED_ENDS = "。！？" // 。 ！ ？
+    private const val UNSPACED_ENDS = "。！？．｡︒"
 
     /** End a sentence when whitespace follows, past any closing quotes or brackets. */
-    private const val SPACED_ENDS = ".!?…।" // . ! ? … ।
+    private const val SPACED_ENDS = ".!?…।۔"
+
+    private val COMMON_ABBREV_RE = Regex(
+        """(?:^|[\s(\["'“‘])(?:mr|mrs|ms|dr|prof|sr|jr|st|vs|etc|inc|ltd|corp|co|no|vol|fig|approx|dept|est|jan|feb|mar|apr|aug|sept|sep|oct|nov|dec)\.$""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val DOTTED_ACRONYM_RE = Regex(
+        """(?:^|[\s(\["'“‘])(?:(?:[A-Za-z]\.){2,}|Ph\.D\.)$""",
+        RegexOption.IGNORE_CASE,
+    )
 
     /**
      * Whether the full stop [text] ends on may go. [head] is the part of the same dictation that already
      * stands in the field because the user took it over (#421); it counts toward the sentence.
+     *
+     * When [allowMultiSentence] is true (OpenWhispr-compatible mode), the final trailing full stop is
+     * droppable even when the dictation contains multiple sentences or line breaks, while still keeping
+     * ellipses, question/exclamation marks, dotted acronyms, and common abbreviations.
      */
-    fun droppable(text: String, head: String = ""): Boolean {
+    fun droppable(text: String, head: String = "", allowMultiSentence: Boolean = false): Boolean {
         if (text.length < 2 || text.last() !in FULL_STOPS) return false
         val body = text.dropLast(1)
         if (isEnd(body.last())) return false
@@ -59,6 +72,9 @@ object FinalFullStop {
             val lastWord = body.takeLastWhile { !it.isWhitespace() }
             // "p.m.", "e.V.", "U.S.": a dot inside the last word makes the final one part of it too.
             if ('.' in lastWord) return false
+            if (DOTTED_ACRONYM_RE.containsMatchIn(text) || COMMON_ABBREV_RE.containsMatchIn(text)) {
+                return false
+            }
             // "etc.", "Plan B.". Not a number: "at 5." ends a sentence far more often than it is the
             // ordinal that [TranscriptParagraphs] takes it for in running text.
             if (!lastWord.all { it.isDigit() } && isNonBreakingDot(text, text.lastIndex)) {
@@ -66,12 +82,14 @@ object FinalFullStop {
             }
         }
         if (body.none { it.isLetterOrDigit() }) return false
+        if (allowMultiSentence) return true
         val sentence = if (head.isBlank()) body else "$head $body"
         return !hasSentenceEnd(sentence)
     }
 
     /** [text] without its final full stop when [droppable], else [text] as it is. */
-    fun drop(text: String, head: String = ""): String = if (droppable(text, head)) text.dropLast(1) else text
+    fun drop(text: String, head: String = "", allowMultiSentence: Boolean = false): String =
+        if (droppable(text, head, allowMultiSentence)) text.dropLast(1) else text
 
     /** Whether [c] can end a sentence. */
     fun isEnd(c: Char): Boolean = c in SPACED_ENDS || c in UNSPACED_ENDS

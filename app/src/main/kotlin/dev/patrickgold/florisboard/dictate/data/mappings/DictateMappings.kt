@@ -57,24 +57,87 @@ data class DictateMappings(
         if (index in items.indices) copy(items = items.toMutableList().apply { removeAt(index) }) else this
 
     /**
-     * Applies every rule to [text] in order and returns the result. Each rule is matched literally
-     * (the [Mapping.from] is regex-escaped) with optional word boundaries and case sensitivity; the
-     * replacement [Mapping.to] is inserted verbatim (no group/`$` interpretation). Empty `from` rules
-     * and any rule whose pattern fails to compile are skipped, so a bad entry never breaks output.
+     * Applies rules to [text] in a single non-overlapping pass with longest-trigger-first priority.
+     *
+     * Supports CJK and mixed-script boundaries (ported from OpenWhispr):
+     * - When [Mapping.wholeWord] is true:
+     *   - A trigger edge belonging to an unspaced script (Han/Hiragana/Katakana/Bopomofo/Thai) can match
+     *     inside continuous CJK text without requiring whitespace around it.
+     *   - A spaced-script edge (Latin, digits, etc.) requires a Unicode boundary: start/end of text,
+     *     whitespace, punctuation/symbol, or an adjacent unspaced-script character (so mixed phrases like
+     *     "打开Chrome浏览器" match "Chrome" cleanly while "cat" still never matches inside "category").
+     * - When [Mapping.wholeWord] is false, the trigger matches anywhere as a literal substring.
      */
     fun apply(text: String): String {
         if (items.isEmpty() || text.isEmpty()) return text
-        var result = text
-        for (m in items) {
-            if (m.from.isEmpty()) continue
-            val options = if (m.matchCase) emptySet() else setOf(RegexOption.IGNORE_CASE)
-            val core = Regex.escape(m.from)
-            val pattern = if (m.wholeWord) "\\b$core\\b" else core
-            val regex = runCatching { Regex(pattern, options) }.getOrNull() ?: continue
-            // Lambda form so `to` is inserted literally (no $group / backslash interpretation).
-            result = regex.replace(result) { m.to }
+        val active = items
+            .withIndex()
+            .filter { it.value.from.isNotEmpty() }
+            .sortedWith(compareByDescending<IndexedValue<Mapping>> { it.value.from.length }.thenBy { it.index })
+            .map { it.value }
+        if (active.isEmpty()) return text
+
+        val out = StringBuilder(text.length)
+        var pos = 0
+        while (pos < text.length) {
+            var matched: Mapping? = null
+            for (rule in active) {
+                val len = rule.from.length
+                if (pos + len > text.length) continue
+                if (!text.regionMatches(pos, rule.from, 0, len, ignoreCase = !rule.matchCase)) continue
+                if (rule.wholeWord && !matchesSmartBoundaries(text, pos, pos + len, rule.from)) continue
+                matched = rule
+                break
+            }
+            if (matched != null) {
+                out.append(matched.to)
+                pos += matched.from.length
+            } else {
+                out.append(text[pos])
+                pos += 1
+            }
         }
-        return result
+        return out.toString()
+    }
+
+    private fun matchesSmartBoundaries(text: String, start: Int, end: Int, trigger: String): Boolean {
+        val firstCp = trigger.codePointAt(0)
+        val lastCp = trigger.codePointBefore(trigger.length)
+        val leftOk = isUnspacedScript(firstCp) ||
+            start == 0 ||
+            isBoundaryCodePoint(text.codePointBefore(start))
+        if (!leftOk) return false
+        return isUnspacedScript(lastCp) ||
+            end == text.length ||
+            isBoundaryCodePoint(text.codePointAt(end))
+    }
+
+    private fun isUnspacedScript(cp: Int): Boolean {
+        val script = Character.UnicodeScript.of(cp)
+        return script == Character.UnicodeScript.HAN ||
+            script == Character.UnicodeScript.HIRAGANA ||
+            script == Character.UnicodeScript.KATAKANA ||
+            script == Character.UnicodeScript.BOPOMOFO ||
+            script == Character.UnicodeScript.THAI
+    }
+
+    private fun isBoundaryCodePoint(cp: Int): Boolean {
+        if (Character.isWhitespace(cp) || isUnspacedScript(cp)) return true
+        return when (Character.getType(cp)) {
+            Character.DASH_PUNCTUATION.toInt(),
+            Character.START_PUNCTUATION.toInt(),
+            Character.END_PUNCTUATION.toInt(),
+            Character.CONNECTOR_PUNCTUATION.toInt(),
+            Character.OTHER_PUNCTUATION.toInt(),
+            Character.INITIAL_QUOTE_PUNCTUATION.toInt(),
+            Character.FINAL_QUOTE_PUNCTUATION.toInt(),
+            Character.MATH_SYMBOL.toInt(),
+            Character.CURRENCY_SYMBOL.toInt(),
+            Character.MODIFIER_SYMBOL.toInt(),
+            Character.OTHER_SYMBOL.toInt(),
+            -> true
+            else -> false
+        }
     }
 
     object Serializer : PreferenceSerializer<DictateMappings> {

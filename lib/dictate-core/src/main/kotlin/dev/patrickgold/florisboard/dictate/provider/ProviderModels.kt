@@ -117,6 +117,11 @@ data class TranscriptionRequest(
      */
     val reasoningEffort: String? = null,
     /**
+     * Gemini Interactions API transcription mode: `"smart"` (clean fillers & fold self-corrections) or
+     * `"verbatim"` (literal speech). Ignored by non-Gemini providers.
+     */
+    val geminiMode: String = "smart",
+    /**
      * Called while the audio is going out, with the bytes sent and the total (issue #337).
      *
      * Only the file-import screen sets one: it is the single place with room to show a percentage and

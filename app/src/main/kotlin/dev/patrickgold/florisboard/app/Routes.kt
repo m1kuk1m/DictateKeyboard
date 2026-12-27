@@ -78,6 +78,7 @@ import dev.patrickgold.florisboard.app.settings.dictate.DictateOutputScreen
 import dev.patrickgold.florisboard.app.settings.dictate.DictateRecordingScreen
 import dev.patrickgold.florisboard.app.settings.dictate.DictateRewordingScreen
 import dev.patrickgold.florisboard.app.settings.dictate.DictateScreen
+import dev.patrickgold.florisboard.app.settings.dictate.DictateSyncScreen
 import dev.patrickgold.florisboard.app.settings.dictate.DictateHistoryScreen
 import dev.patrickgold.florisboard.app.settings.dictate.DictateStatsScreen
 import dev.patrickgold.florisboard.app.settings.dictionary.DictionaryScreen
@@ -180,6 +181,10 @@ object Routes {
         @Serializable
         @Deeplink("settings/dictate/history")
         object DictateHistory
+
+        @Serializable
+        @Deeplink("settings/dictate/sync")
+        object DictateSync
 
         @Serializable
         @Deeplink("settings/dictate/floating-button")
@@ -420,6 +425,7 @@ object Routes {
             composableWithDeepLink(Settings.DictateLayout::class) { DictateLayoutScreen() }
             composableWithDeepLink(Settings.DictateStats::class) { DictateStatsScreen() }
             composableWithDeepLink(Settings.DictateHistory::class) { DictateHistoryScreen() }
+            composableWithDeepLink(Settings.DictateSync::class) { DictateSyncScreen() }
             composableWithDeepLink(Settings.DictateFloatingButton::class) { DictateFloatingButtonScreen() }
             composableWithDeepLink(Settings.DictateFloatingButtonApps::class) { DictateFloatingButtonAppsScreen() }
             composableWithDeepLink(Settings.DictatePrompts::class) { navBackStack ->

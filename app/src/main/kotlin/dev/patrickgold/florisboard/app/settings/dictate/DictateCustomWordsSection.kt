@@ -50,8 +50,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceModel
+import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.app.settings.search.settingsSearchAnchor
 import dev.patrickgold.florisboard.dictate.data.prompts.CustomWordList
+import dev.patrickgold.florisboard.dictate.sync.GithubSyncClient
 import dev.patrickgold.florisboard.glideTypingManager
 import dev.patrickgold.florisboard.ime.dictionary.DictionaryManager
 import dev.patrickgold.florisboard.ime.dictionary.PersonalDictionaryWriter
@@ -88,6 +90,7 @@ import org.florisboard.lib.compose.stringRes
  */
 @Composable
 internal fun PreferenceUiScope<FlorisPreferenceModel>.CustomWordsSection(pref: PreferenceData<String>) {
+    val appPrefs by FlorisPreferenceStore
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -167,7 +170,10 @@ internal fun PreferenceUiScope<FlorisPreferenceModel>.CustomWordsSection(pref: P
                 exportLauncher.launch(context.getString(R.string.dictate__custom_words_export_filename))
             },
             onConfirm = {
-                scope.launch { pref.set(text.trim()) }
+                scope.launch {
+                    pref.set(text.trim())
+                    GithubSyncClient.scheduleAutoSync(context, appPrefs)
+                }
                 editorText = null
             },
             onDismiss = { editorText = null },
@@ -186,7 +192,10 @@ internal fun PreferenceUiScope<FlorisPreferenceModel>.CustomWordsSection(pref: P
                 // not be undone with it anyway.
                 report.merged?.let { merged ->
                     editorText = merged
-                    scope.launch { pref.set(merged) }
+                    scope.launch {
+                        pref.set(merged)
+                        GithubSyncClient.scheduleAutoSync(context, appPrefs)
+                    }
                 }
                 scope.launch {
                     val addedToDictionary = withContext(Dispatchers.IO) {

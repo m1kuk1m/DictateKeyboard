@@ -491,6 +491,12 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "dictate__drop_final_full_stop",
             default = false,
         )
+        // When on (default), dropping the final full stop also applies to multi-sentence dictations
+        // (matching desktop OpenWhispr). Turn off to keep the original single-sentence-only behavior.
+        val dropFinalFullStopMultiSentence = boolean(
+            key = "dictate__drop_final_full_stop_multi_sentence",
+            default = true,
+        )
         // Case a dictation's first letter for where it lands (issue #476): small in the middle of a sentence,
         // where the dictionaries write the word small; a capital after a sentence end. On by default — a
         // provider capitalises every utterance, and in the middle of a sentence that is nearly always wrong.
@@ -1111,6 +1117,45 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         val autoFormattingEnabled = boolean(
             key = "dictate__auto_formatting_enabled",
             default = false,
+        )
+        // Gemini dedicated STT output mode: "smart" (clean fillers & fold self-corrections) or
+        // "verbatim" (literal transcript). Applies to both Interactions batch and Live streaming.
+        val geminiTranscriptionMode = string(
+            key = "dictate__gemini_transcription_mode",
+            default = "smart",
+        )
+        // Personal cross-device sync (compatible with OpenWhispr ow-sync-v1.json).
+        val syncGithubRepo = string(
+            key = "dictate__sync_github_repo",
+            default = "m1kuk1m/dictate-sync",
+        )
+        val syncGithubBranch = string(
+            key = "dictate__sync_github_branch",
+            default = "main",
+        )
+        val syncGithubFilePath = string(
+            key = "dictate__sync_github_file_path",
+            default = "sync-v1.json",
+        )
+        val syncGithubToken = string(
+            key = "dictate__sync_github_token",
+            default = "",
+        )
+        val syncIncludeHistory = boolean(
+            key = "dictate__sync_include_history",
+            default = true,
+        )
+        val syncAutoEnabled = boolean(
+            key = "dictate__sync_auto_enabled",
+            default = false,
+        )
+        val syncLastAt = string(
+            key = "dictate__sync_last_at",
+            default = "",
+        )
+        val syncLastStatus = string(
+            key = "dictate__sync_last_status",
+            default = "",
         )
     }
 

@@ -56,6 +56,7 @@ object BackupRedaction {
     val DROPPED_KEYS = setOf(
         "dictate__proxy_username",
         "dictate__proxy_password",
+        "dictate__sync_github_token",
         "gif__klipy_api_key",
         "dictate__api_key",
         "dictate__rewording_api_key",

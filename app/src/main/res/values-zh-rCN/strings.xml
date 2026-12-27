@@ -2638,4 +2638,37 @@
     <string name="translate__missing">{language}尚未下载</string>
     <string name="translate__failed">翻译失败</string>
     <string name="translate__unsupported">此设备不支持翻译</string>
+
+    <!-- 个人定制：OpenWhispr 对齐与跨设备同步 -->
+    <string name="dictate__gemini_mode_title">Gemini 转写模式</string>
+    <string name="dictate__gemini_mode_smart_label">智能纠错（Smart）</string>
+    <string name="dictate__gemini_mode_smart_description">自动去除口水词、合并口述自我纠正并优化标点</string>
+    <string name="dictate__gemini_mode_verbatim_label">逐字原文（Verbatim）</string>
+    <string name="dictate__gemini_mode_verbatim_description">忠实输出逐字转写文本，不改写或删除前文</string>
+    <string name="dictate__drop_final_full_stop_multi_title">多句话听写也省略末尾句号</string>
+    <string name="dictate__drop_final_full_stop_multi_summary">即使听写包含多句话也自动去掉最后一个句号（与电脑端 OpenWhispr 一致）</string>
+    <string name="dictate__sync_title">跨设备同步（OpenWhispr）</string>
+    <string name="dictate__sync_menu_summary">通过手动 JSON 或 GitHub 私有仓库同步词典、替换映射与听写历史</string>
+    <string name="dictate__sync_include_history_title">同步听写历史记录</string>
+    <string name="dictate__sync_include_history_summary">同步最近 500 条纯文本听写记录（不含音频文件）</string>
+    <string name="dictate__sync_manual_group">手动同步文件（JSON）</string>
+    <string name="dictate__sync_export_title">导出同步 JSON</string>
+    <string name="dictate__sync_export_summary">导出统一格式同步包，可传给电脑端 OpenWhispr 导入合并</string>
+    <string name="dictate__sync_import_title">导入并合并 JSON</string>
+    <string name="dictate__sync_import_summary">导入电脑端同步包并智能合并，不覆盖手机新增词条</string>
+    <string name="dictate__sync_github_group">GitHub 私有仓库同步</string>
+    <string name="dictate__sync_auto_title">后台自动同步</string>
+    <string name="dictate__sync_auto_summary">听写完成或修改词典/映射后在后台静默同步（复用代理配置）</string>
+    <string name="dictate__sync_repo_label">私有仓库（owner/repo）</string>
+    <string name="dictate__sync_branch_label">分支</string>
+    <string name="dictate__sync_filepath_label">同步文件路径</string>
+    <string name="dictate__sync_token_label">Fine-grained GitHub Token</string>
+    <string name="dictate__sync_test_btn">测试连接</string>
+    <string name="dictate__sync_now_btn">立即同步</string>
+    <string name="dictate__sync_last_at">上次同步</string>
+    <string name="dictate__sync_file_found">已找到远端同步文件</string>
+    <string name="dictate__sync_file_will_create">首次同步时自动创建</string>
+    <string name="dictate__sync_done_toast">同步完成</string>
+    <string name="dictate__sync_export_ok">已导出：词典 {dict} 条、映射 {mappings} 条、历史 {history} 条</string>
+    <string name="dictate__sync_merge_ok">合并完成：词典 {dictTotal}（+{dictAdded}/-{dictRemoved}）、映射 {mapTotal}（+{mapAdded}/-{mapRemoved}）、历史 {histTotal}（+{histAdded}）</string>
 </resources>

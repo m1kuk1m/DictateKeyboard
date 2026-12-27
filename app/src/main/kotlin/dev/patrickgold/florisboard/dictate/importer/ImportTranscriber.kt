@@ -321,6 +321,7 @@ object ImportTranscriber {
             prompt = transcriptionStylePrompt(prefs, language),
             vocabulary = customWordList(prefs),
             reasoningEffort = transcriptionReasoningWire(account, preset, model),
+            geminiMode = prefs.dictate.geminiTranscriptionMode.get(),
         )
         val text = if (onDevice) {
             LocalTranscriptionProvider(

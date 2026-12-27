@@ -58,6 +58,7 @@ import dev.patrickgold.florisboard.dictate.data.prompts.snippetBody
 import dev.patrickgold.florisboard.dictate.data.history.DictateHistoryEntry
 import dev.patrickgold.florisboard.dictate.data.history.DictateHistorySource
 import dev.patrickgold.florisboard.dictate.data.history.DictateHistoryStore
+import dev.patrickgold.florisboard.dictate.sync.GithubSyncClient
 import dev.patrickgold.florisboard.dictate.data.history.HistoryEngine
 import dev.patrickgold.florisboard.dictate.data.stats.DictateStats
 import dev.patrickgold.florisboard.dictate.field.SEAM_CASE_CONTEXT
@@ -2318,6 +2319,7 @@ object DictateController {
                     // them in its instruction already.
                     vocabulary = if (chatAudio) emptyList() else customWordList(prefs),
                     reasoningEffort = transcriptionReasoningWire(account, preset, model, chatAudio),
+                    geminiMode = prefs.dictate.geminiTranscriptionMode.get(),
                 )
                 val providerStartedNanos = SystemClock.elapsedRealtimeNanos()
                 val result = if (preset.transcriptionApi == TranscriptionApi.LOCAL_ONDEVICE) {
@@ -2656,7 +2658,11 @@ object DictateController {
         // mappings, so a replacement written with a dot at its end keeps it; not for a live prompt, whose
         // answer is not a dictation. What the user took over of the preview counts toward the sentence.
         val stopLeftOff = !isLive && prefs.dictate.dropFinalFullStop.get() &&
-            FinalFullStop.droppable(paragraphed, head = rawText.dropLast(text.length))
+            FinalFullStop.droppable(
+                paragraphed,
+                head = rawText.dropLast(text.length),
+                allowMultiSentence = prefs.dictate.dropFinalFullStopMultiSentence.get(),
+            )
         // Deterministic find-and-replace dictionary (issue #129), applied right before insert.
         val outputText = prefs.dictate.customMappings.get().apply(
             if (stopLeftOff) paragraphed.dropLast(1) else paragraphed,
@@ -3060,6 +3066,7 @@ object DictateController {
                     proxy = prefs.dictate.dictateProxyConfig(),
                     trustUserCerts = account.trustUserCerts,
                     clientCertAlias = account.clientCertAlias,
+                    geminiMode = prefs.dictate.geminiTranscriptionMode.get(),
                 )
             }
         }.getOrElse { realtimeFailed = true; null } ?: return null
@@ -3709,6 +3716,7 @@ object DictateController {
             audioFile = packed ?: toUpload, model = model, language = language, prompt = prompt,
             expectedLanguages = expectedLanguages(), vocabulary = customWordList(prefs),
             reasoningEffort = transcriptionReasoningWire(account, preset, model),
+            geminiMode = prefs.dictate.geminiTranscriptionMode.get(),
         )
         var fallbackEngine: HistoryEngine? = null
         return try {
@@ -4509,6 +4517,7 @@ object DictateController {
                     keepAudio = prefs.dictate.historyAudioRetention.get(),
                     engine = capture.engine,
                 )
+                GithubSyncClient.scheduleAutoSync(appContext, prefs)
             }
             return
         }
@@ -4534,6 +4543,7 @@ object DictateController {
             audioFile = capture.audioFile,
             forceAudio = capture.forceAudio,
         )
+        GithubSyncClient.scheduleAutoSync(appContext, prefs)
     }
 
     /**
@@ -5284,6 +5294,7 @@ object DictateController {
                     proxy = prefs.dictate.dictateProxyConfig(),
                     trustUserCerts = account.trustUserCerts,
                     clientCertAlias = account.clientCertAlias,
+                    geminiMode = prefs.dictate.geminiTranscriptionMode.get(),
                 ).listModels()
             }
         }

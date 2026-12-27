@@ -1215,7 +1215,9 @@ class OpenAiCompatibleClient(
                     // the German messages came through). Verbatim kept those but answered "What is the
                     // capital of France?" with "Paris" and mixed English into German. Neither is safe, so
                     // smart stays and the wiki says so (Jannis, 2026-11-13).
-                    mode = GeminiTranscriptionModeDto(type = "smart"),
+                    mode = GeminiTranscriptionModeDto(
+                        type = if (request.geminiMode.equals("verbatim", ignoreCase = true)) "verbatim" else "smart",
+                    ),
                     // Omitted entirely for auto-detection — an empty list is not the same request.
                     languageCodes = request.language
                         ?.takeIf { it.isNotEmpty() && it != "detect" }

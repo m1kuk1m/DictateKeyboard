@@ -46,6 +46,7 @@ import dev.patrickgold.florisboard.app.settings.search.settingsSearchAnchor
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.dictate.data.mappings.DictateMappings
 import dev.patrickgold.florisboard.dictate.data.mappings.DictateMappingsText
+import dev.patrickgold.florisboard.dictate.sync.GithubSyncClient
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.lib.compose.SwitchRow
 import dev.patrickgold.jetpref.datastore.model.collectAsState
@@ -85,7 +86,10 @@ fun DictateMappingsScreen() = FlorisScreen {
     var pendingImport by remember { mutableStateOf<DictateMappingsText.ImportReport?>(null) }
 
     fun write(updated: DictateMappings) {
-        scope.launch { prefs.dictate.customMappings.set(updated) }
+        scope.launch {
+            prefs.dictate.customMappings.set(updated)
+            GithubSyncClient.scheduleAutoSync(context, prefs)
+        }
     }
 
     val importLauncher = rememberLauncherForActivityResult(

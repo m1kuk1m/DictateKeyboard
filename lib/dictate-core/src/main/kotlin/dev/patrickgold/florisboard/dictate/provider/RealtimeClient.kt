@@ -115,9 +115,10 @@ object RealtimeClient {
         proxy: ProxyConfig? = null,
         trustUserCerts: Boolean = false,
         clientCertAlias: String = "",
+        geminiMode: String = "smart",
     ): RealtimeSession = openWith(
         clientFor(proxy, trustUserCerts, clientCertAlias), api, apiKey, model, language, callbacks, baseUrl, expectedLanguages,
-        vocabulary,
+        vocabulary, geminiMode,
     )
 
     /**
@@ -142,6 +143,7 @@ object RealtimeClient {
         baseUrl: String?,
         expectedLanguages: List<String>,
         vocabulary: List<String>,
+        geminiMode: String = "smart",
     ): RealtimeSession = when (api) {
         RealtimeApi.OPENAI ->
             OpenAiRealtimeSession(wsClient, apiKey, model, language, callbacks, baseUrl, expectedLanguages, vocabulary)
@@ -157,8 +159,9 @@ object RealtimeClient {
         RealtimeApi.ELEVENLABS ->
             ElevenLabsRealtimeSession(wsClient, apiKey, model, language, callbacks, vocabulary).also { it.connect() }
         RealtimeApi.GEMINI ->
-            GeminiRealtimeSession(wsClient, apiKey, model, language, callbacks, baseUrl, expectedLanguages, vocabulary)
-                .also { it.connect() }
+            GeminiRealtimeSession(
+                wsClient, apiKey, model, language, callbacks, baseUrl, expectedLanguages, vocabulary, geminiMode,
+            ).also { it.connect() }
         // Off in the preset (#128) and its protocol unconfirmed, so it gets no words: Voxtral's documented
         // `context_bias` belongs to a session message this one does not send.
         RealtimeApi.MISTRAL_VOXTRAL -> MistralRealtimeSession(wsClient, apiKey, model, language, callbacks).also { it.connect() }
@@ -210,8 +213,10 @@ private class OpenAiRealtimeSession(
     private val baseUrl: String? = null,
     expectedLanguages: List<String> = emptyList(),
     vocabulary: List<String> = emptyList(),
+    geminiMode: String = "smart",
 ) : RealtimeSession {
 
+    private val isSmartMode = !geminiMode.equals("verbatim", ignoreCase = true)
     private val languageHints = languageHintsOf(language, expectedLanguages)
 
     // The gpt-transcribe generation takes `keywords`; gpt-realtime-whisper takes neither it nor a prompt.
@@ -844,8 +849,10 @@ private class GeminiRealtimeSession(
     private val baseUrl: String? = null,
     expectedLanguages: List<String> = emptyList(),
     vocabulary: List<String> = emptyList(),
+    geminiMode: String = "smart",
 ) : RealtimeSession {
 
+    private val isSmartMode = !geminiMode.equals("verbatim", ignoreCase = true)
     private val languageHints = languageHintsOf(language, expectedLanguages)
     private val customVocabulary = VocabularyField.GEMINI.fit(vocabulary)
 
@@ -930,7 +937,11 @@ private class GeminiRealtimeSession(
     private fun emitSettled(transcript: String) {
         pendingInterim = ""
         audioSinceFinal = false
-        callbacks.onTranscriptReplaced(transcript)
+        if (isSmartMode) {
+            callbacks.onTranscriptReplaced(transcript)
+        } else if (transcript.isNotEmpty()) {
+            callbacks.onFinalSegment(transcript)
+        }
     }
 
     private fun setup(): String = buildJsonObject {
@@ -952,7 +963,7 @@ private class GeminiRealtimeSession(
                 // OpenAiCompatibleClient.transcribeGeminiInteractions). Since 2026-11-17 SMART also means
                 // voice editing across turns, with no switch of its own, and cumulative finals (#488).
                 // Kept over VERBATIM on Jannis's word: the clean-up is what this provider is chosen for.
-                put("mode", "SMART")
+                put("mode", if (isSmartMode) "SMART" else "VERBATIM")
                 // The custom words (#466), beside the languages as Google documents them.
                 if (customVocabulary.isNotEmpty()) {
                     put("customVocabulary", buildJsonArray { customVocabulary.forEach { add(it) } })

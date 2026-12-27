@@ -2876,4 +2876,37 @@
     <string name="translate__missing" comment="{language} is one or more language names">{language} is not downloaded</string>
     <string name="translate__failed">Translation failed</string>
     <string name="translate__unsupported">Translation is not available on this device</string>
+
+    <!-- Personal OpenWhispr alignment & cross-device sync -->
+    <string name="dictate__gemini_mode_title">Gemini transcription mode</string>
+    <string name="dictate__gemini_mode_smart_label">Smart (cleanup &amp; self-correction)</string>
+    <string name="dictate__gemini_mode_smart_description">Removes filler words, folds spoken self-corrections, and formats punctuation automatically</string>
+    <string name="dictate__gemini_mode_verbatim_label">Verbatim (literal transcript)</string>
+    <string name="dictate__gemini_mode_verbatim_description">Outputs literal speech without rewriting or deleting earlier turns</string>
+    <string name="dictate__drop_final_full_stop_multi_title">Also drop on multi-sentence dictations</string>
+    <string name="dictate__drop_final_full_stop_multi_summary">Remove the final full stop even when a dictation has multiple sentences (matches OpenWhispr)</string>
+    <string name="dictate__sync_title">Cross-device sync (OpenWhispr)</string>
+    <string name="dictate__sync_menu_summary">Sync dictionary, mappings &amp; history via JSON or GitHub private repo</string>
+    <string name="dictate__sync_include_history_title">Sync dictation history</string>
+    <string name="dictate__sync_include_history_summary">Include up to the latest 500 text-only dictation history items</string>
+    <string name="dictate__sync_manual_group">Manual sync file (JSON)</string>
+    <string name="dictate__sync_export_title">Export sync JSON</string>
+    <string name="dictate__sync_export_summary">Export an ow-sync-v1 file to share with OpenWhispr on desktop</string>
+    <string name="dictate__sync_import_title">Import &amp; merge JSON</string>
+    <string name="dictate__sync_import_summary">Merge an OpenWhispr sync file into your phone without overwriting new entries</string>
+    <string name="dictate__sync_github_group">GitHub private repo sync</string>
+    <string name="dictate__sync_auto_title">Auto-sync in background</string>
+    <string name="dictate__sync_auto_summary">Silently sync after dictations and dictionary or mapping edits</string>
+    <string name="dictate__sync_repo_label">Repository (owner/repo)</string>
+    <string name="dictate__sync_branch_label">Branch</string>
+    <string name="dictate__sync_filepath_label">Sync file path</string>
+    <string name="dictate__sync_token_label">Fine-grained GitHub Token</string>
+    <string name="dictate__sync_test_btn">Test</string>
+    <string name="dictate__sync_now_btn">Sync now</string>
+    <string name="dictate__sync_last_at">Last sync</string>
+    <string name="dictate__sync_file_found">sync file found</string>
+    <string name="dictate__sync_file_will_create">will create on first sync</string>
+    <string name="dictate__sync_done_toast">Sync completed</string>
+    <string name="dictate__sync_export_ok">Exported: {dict} words, {mappings} mappings, {history} history</string>
+    <string name="dictate__sync_merge_ok">Merged: Dict {dictTotal} (+{dictAdded}/-{dictRemoved}), Mappings {mapTotal} (+{mapAdded}/-{mapRemoved}), History {histTotal} (+{histAdded})</string>
 </resources>

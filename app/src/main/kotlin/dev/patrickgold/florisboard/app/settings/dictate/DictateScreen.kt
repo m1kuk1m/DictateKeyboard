@@ -40,6 +40,7 @@ import androidx.compose.material.icons.filled.BrightnessHigh
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.automirrored.filled.KeyboardReturn
 import androidx.compose.material.icons.automirrored.filled.ShortText
@@ -151,6 +152,13 @@ fun DictateScreen() = FlorisScreen {
             title = stringRes(R.string.dictate__history_title),
             summary = stringRes(R.string.dictate__history_menu_summary),
             onClick = { navController.navigate(Routes.Settings.DictateHistory) },
+        )
+        Preference(
+            icon = Icons.Default.CloudSync,
+            modifier = Modifier.settingsSearchAnchor("dictate__sync_title"),
+            title = stringRes(R.string.dictate__sync_title),
+            summary = stringRes(R.string.dictate__sync_menu_summary),
+            onClick = { navController.navigate(Routes.Settings.DictateSync) },
         )
 
         // "Transcribe a file" (issue #301): the same screen a share lands on, reached from inside.
@@ -286,6 +294,24 @@ fun DictateFormattingScreen() = FlorisScreen {
     content {
         val navController = LocalNavController.current
         val activeLang by prefs.dictate.activeInputLanguage.collectAsState()
+        ListPreference(
+            prefs.dictate.geminiTranscriptionMode,
+            icon = Icons.Default.AutoAwesome,
+            modifier = Modifier.settingsSearchAnchor("dictate__gemini_mode_title"),
+            title = stringRes(R.string.dictate__gemini_mode_title),
+            entries = listPrefEntries {
+                entry(
+                    key = "smart",
+                    label = stringRes(R.string.dictate__gemini_mode_smart_label),
+                    description = stringRes(R.string.dictate__gemini_mode_smart_description),
+                )
+                entry(
+                    key = "verbatim",
+                    label = stringRes(R.string.dictate__gemini_mode_verbatim_label),
+                    description = stringRes(R.string.dictate__gemini_mode_verbatim_description),
+                )
+            },
+        )
         PromptSelectionPreference(
             pref = prefs.dictate.stylePromptSelection,
             icon = Icons.Default.Spellcheck,
@@ -562,6 +588,14 @@ fun DictateOutputScreen() = FlorisScreen {
             modifier = Modifier.settingsSearchAnchor("dictate__drop_final_full_stop_title"),
             title = stringRes(R.string.dictate__drop_final_full_stop_title),
             summary = stringRes(R.string.dictate__drop_final_full_stop_summary),
+        )
+        SwitchPreference(
+            prefs.dictate.dropFinalFullStopMultiSentence,
+            icon = Icons.AutoMirrored.Filled.ShortText,
+            modifier = Modifier.settingsSearchAnchor("dictate__drop_final_full_stop_multi_title"),
+            title = stringRes(R.string.dictate__drop_final_full_stop_multi_title),
+            summary = stringRes(R.string.dictate__drop_final_full_stop_multi_summary),
+            enabledIf = { prefs.dictate.dropFinalFullStop isEqualTo true },
         )
         SwitchPreference(
             prefs.dictate.seamCase,
