@@ -144,7 +144,7 @@ object GithubSyncClient {
             if (proxy.type == Proxy.Type.HTTP && proxy.hasCredentials) {
                 builder.proxyAuthenticator { _, response ->
                     response.request.newBuilder()
-                        .header("Proxy-Authorization", Credentials.basic(proxy.username, proxy.password))
+                        .header("Proxy-Authorization", Credentials.basic(proxy.username.orEmpty(), proxy.password.orEmpty()))
                         .build()
                 }
             }

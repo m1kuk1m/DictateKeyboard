@@ -5294,7 +5294,6 @@ object DictateController {
                     proxy = prefs.dictate.dictateProxyConfig(),
                     trustUserCerts = account.trustUserCerts,
                     clientCertAlias = account.clientCertAlias,
-                    geminiMode = prefs.dictate.geminiTranscriptionMode.get(),
                 ).listModels()
             }
         }

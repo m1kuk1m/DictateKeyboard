@@ -68,12 +68,8 @@ jobs:
             exit 1
           fi
           printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > release-keystore.jks
-          cat > keystore.properties <<EOF
-          storeFile=release-keystore.jks
-          storePassword=${RELEASE_KEYSTORE_PASSWORD}
-          keyAlias=${RELEASE_KEY_ALIAS}
-          keyPassword=${RELEASE_KEY_PASSWORD}
-          EOF
+          printf 'storeFile=release-keystore.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$RELEASE_KEYSTORE_PASSWORD" "$RELEASE_KEY_ALIAS" "$RELEASE_KEY_PASSWORD" > keystore.properties
 
       - name: Build Signed Release APK
         run: |
@@ -110,18 +106,17 @@ jobs:
         run: |
           TAG="${{ steps.release_meta.outputs.tag }}"
           APK="${{ steps.release_meta.outputs.apk_path }}"
-          NOTES=$(cat <<'EOF'
-          ## Personal Mod Release (Aligned with OpenWhispr)
-
-          - **Gemini models & mode toggle**: Added `gemini-transcribe-1` and `gemini-transcribe-live-1`; added Smart / Verbatim mode switch for both batch (Interactions API) and Live WebSocket streaming.
-          - **Custom vocabulary alignment**: Synced dictionary words are ordered newest-first so Gemini's 100-term `custom_vocabulary` matches desktop OpenWhispr.
-          - **CJK & mixed-script mappings**: Ported OpenWhispr's longest-first, Unicode CJK/mixed-script smart boundary matcher to `DictateMappings`.
-          - **Trailing full-stop removal**: Extended `FinalFullStop` to optionally strip the final period on multi-sentence dictations as well (enabled by default when dropping final full stop is on).
-          - **Cross-device sync (Option 1 + Option 2B)**: Added unified `ow-sync-v1.json` manual Export/Import & Merge plus private GitHub repository sync (`m1kuk1m/dictate-sync`) with conflict retry and proxy reuse.
-          EOF
-          )
+          printf '%s\n' \
+            '## Personal Mod Release (Aligned with OpenWhispr)' \
+            '' \
+            '- **Gemini models & mode toggle**: Added `gemini-transcribe-1` and `gemini-transcribe-live-1`; added Smart / Verbatim mode switch for both batch (Interactions API) and Live WebSocket streaming.' \
+            '- **Custom vocabulary alignment**: Synced dictionary words are ordered newest-first so Gemini 100-term `custom_vocabulary` matches desktop OpenWhispr.' \
+            '- **CJK & mixed-script mappings**: Ported OpenWhispr longest-first, Unicode CJK/mixed-script smart boundary matcher to `DictateMappings`.' \
+            '- **Trailing full-stop removal**: Extended `FinalFullStop` to optionally strip the final period on multi-sentence dictations as well (enabled by default when dropping final full stop is on).' \
+            '- **Cross-device sync (Option 1 + Option 2B)**: Added unified `ow-sync-v1.json` manual Export/Import & Merge plus private GitHub repository sync (`m1kuk1m/dictate-sync`) with conflict retry and proxy reuse.' \
+            > release-notes.md
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber
           else
-            gh release create "$TAG" "$APK" --title "DictateKeyboard ${TAG} (Personal Signed Release)" --notes "$NOTES"
+            gh release create "$TAG" "$APK" --title "DictateKeyboard ${TAG} (Personal Signed Release)" --notes-file release-notes.md
           fi
